@@ -132,7 +132,17 @@ function onCloseColorPicker() {
 
 function renderChart() {
   const chart = chartService.getChart()
-  const ctx = document.querySelector("canvas").getContext("2d")
+  const canvas = document.querySelector("canvas")
+  const ctx = canvas.getContext("2d")
+  
+  // Set actual pixel dimensions
+  ctx.canvas.width = canvas.offsetWidth
+  ctx.canvas.height = 420
+  
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+  
+  renderChartTitle(ctx, chart)
+  
   switch (chart.type) {
     case "column":
       renderColumnChart(ctx, chart)
@@ -141,19 +151,52 @@ function renderChart() {
       renderLineChart(ctx, chart)
       break
   }
+  
+  renderChartLegend(ctx, chart)
+}
+
+function renderChartTitle(ctx, chart) {
+  ctx.fillStyle = '#333'
+  ctx.font = 'bold 18px Arial'
+  ctx.textAlign = 'center'
+  ctx.fillText(chart.title, ctx.canvas.width / 2, 30)
+}
+
+function renderChartLegend(ctx, chart) {
+  const legendY = ctx.canvas.height - 15
+  const itemWidth = 100
+  const totalWidth = chart.terms.length * itemWidth
+  let startX = (ctx.canvas.width - totalWidth) / 2
+  
+  chart.terms.forEach((term, idx) => {
+    // Draw color square
+    ctx.fillStyle = term.color
+    ctx.fillRect(startX, legendY - 10, 12, 12)
+    
+    // Draw label text
+    ctx.fillStyle = '#333'
+    ctx.font = '12px Arial'
+    ctx.textAlign = 'left'
+    ctx.fillText(term.label || `Term ${idx + 1}`, startX + 16, legendY)
+    
+    startX += itemWidth
+  })
 }
 
 function renderColumnChart(ctx, chart) {
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+  const topPadding = 50
+  const bottomPadding = 50
+  const chartHeight = ctx.canvas.height - topPadding - bottomPadding
+  
   const maxValue = Math.max(...chart.terms.map((term) => term.value))
   const barWidth = (ctx.canvas.width / chart.terms.length) * 0.8
   chart.terms.forEach((term, idx) => {
-    const barHeight = (term.value / maxValue) * (ctx.canvas.height * 0.8)
+    const barHeight = (term.value / maxValue) * chartHeight
     ctx.fillStyle = term.color
     ctx.fillRect(
       idx * (ctx.canvas.width / chart.terms.length) +
         (ctx.canvas.width / chart.terms.length) * 0.1,
-      ctx.canvas.height - barHeight,
+      topPadding + chartHeight - barHeight,
       barWidth,
       barHeight,
     )
@@ -161,14 +204,16 @@ function renderColumnChart(ctx, chart) {
 }
 
 function renderLineChart(ctx, chart) {
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+  const topPadding = 50
+  const bottomPadding = 50
+  const chartHeight = ctx.canvas.height - topPadding - bottomPadding
+  
   const maxValue = Math.max(...chart.terms.map((term) => term.value))
   const stepX = ctx.canvas.width / (chart.terms.length - 1)
   ctx.beginPath()
   chart.terms.forEach((term, idx) => {
     const x = idx * stepX
-    const y =
-      ctx.canvas.height - (term.value / maxValue) * (ctx.canvas.height * 0.8)
+    const y = topPadding + chartHeight - (term.value / maxValue) * chartHeight
     if (idx === 0) ctx.moveTo(x, y)
     else ctx.lineTo(x, y)
 
