@@ -13,7 +13,14 @@ Ask questions directly in the plan, and wait for the user to answer before proce
 ## Tech stack:
 This project is built with vanilla HTML, CSS, JS, no extrnal libraries
 - use type="module" and modern JS modules
+
+### CSS
 - use modern CSS: flex, grid, prefer ems, use variables for all colors
+             Use CSS nesting to properly scope styles to the relevant components (e.g. .terms-editor-container .term-row { ... }) 
+- no inline styles unless absoutely necessary (such as dynamic colors in the editor)
+
+
+- use lucide icons via CDN (https://lucide.dev/guide/usage#cdn) and call lucide.createIcons() after rendering new icons in the DOM
 
 
 ## use MVC:

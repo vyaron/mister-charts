@@ -3,6 +3,7 @@ export const editorController = {
   onSelectChartType,
   onUpdateTerm,
   onAddTerm,
+  onRemoveTerm,
 }
 
 import { chartService } from "../services/chart.service.js"
@@ -40,6 +41,9 @@ function renderTermsEditor() {
             <input type="text" value="${term.label}" placeholder="Label" oninput="app.onUpdateTerm(${idx}, 'label', this.value)"/>
             <input type="number" value="${term.value}" placeholder="Value" oninput="app.onUpdateTerm(${idx}, 'value', this.value)"/>
             <input type="color" value="${term.color}" oninput="app.onUpdateTerm(${idx}, 'color', this.value)"/>
+            <button class="btn-remove-term" onclick="app.onRemoveTerm(${idx})">
+                <i data-lucide="x"></i>
+            </button>
         </div>
     `
   })
@@ -48,6 +52,8 @@ function renderTermsEditor() {
   
   const elAddTermBtn = document.querySelector('.add-term-btn')
   elAddTermBtn.disabled = chart.terms.length >= 5
+  
+  lucide.createIcons()
 }
 
 function onUpdateTerm(idx, field, value) {
@@ -57,6 +63,12 @@ function onUpdateTerm(idx, field, value) {
 
 function onAddTerm() {
   chartService.addTerm()
+  renderTermsEditor()
+  renderChart()
+}
+
+function onRemoveTerm(idx) {
+  chartService.removeTerm(idx)
   renderTermsEditor()
   renderChart()
 }

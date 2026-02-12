@@ -4,6 +4,7 @@ window.app = {
   onSelectChartType: editorController.onSelectChartType,
   onUpdateTerm: editorController.onUpdateTerm,
   onAddTerm: editorController.onAddTerm,
+  onRemoveTerm: editorController.onRemoveTerm,
   onInit,
   navigateTo
 }

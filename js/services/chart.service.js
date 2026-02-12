@@ -68,4 +68,7 @@ function _createTerm(idx) {
 function updateTerm(idx, key, val) {
   gChart.terms[idx][key] = val
 }
-function removeTerm(idx) {}
+function removeTerm(idx) {
+  if (gChart.terms.length <= 2) return
+  gChart.terms.splice(idx, 1)
+}

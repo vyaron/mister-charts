@@ -34,3 +34,23 @@
     text-align: center;
     cursor: pointer;
 }
+
+.term-editor {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    margin-block-end: 0.5em;
+}
+
+.btn-remove-term {
+    background: none;
+    border: none;
+    color: #888;
+    cursor: pointer;
+    padding: 0.25em;
+    transition: color 0.2s;
+}
+
+.btn-remove-term:hover {
+    color: #555;
+}
