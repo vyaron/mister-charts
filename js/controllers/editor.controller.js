@@ -4,9 +4,14 @@ export const editorController = {
   onUpdateTerm,
   onAddTerm,
   onRemoveTerm,
+  onToggleColorPicker,
+  onSelectColor,
+  onOpenColorPicker,
+  onCloseColorPicker,
 }
 
 import { chartService } from "../services/chart.service.js"
+import { utilService } from "../services/util.service.js"
 
 function renderEditor() {
   renderChartTypes()
@@ -37,10 +42,27 @@ function renderTermsEditor() {
   const chart = chartService.getChart()
   const strHTMLs = chart.terms.map((term, idx) => {
     return `
-        <div class="term-editor"> 
-            <input type="text" value="${term.label}" placeholder="Label" oninput="app.onUpdateTerm(${idx}, 'label', this.value)"/>
-            <input type="number" value="${term.value}" placeholder="Value" oninput="app.onUpdateTerm(${idx}, 'value', this.value)"/>
-            <input type="color" value="${term.color}" oninput="app.onUpdateTerm(${idx}, 'color', this.value)"/>
+        <div class="term-row">
+            <div class="color-picker-wrapper">
+                <button class="color-indicator" onclick="app.onToggleColorPicker(${idx})">
+                    <i data-lucide="paint-bucket" style="color: ${term.color}"></i>
+                </button>
+                <div class="color-picker-dropdown hidden" data-idx="${idx}">
+                    <div class="color-swatches">
+                        ${getColorSwatchesHTML(idx)}
+                    </div>
+                    <button class="color-other" onclick="app.onOpenColorPicker(${idx})">Other...</button>
+                    <input type="color" class="hidden-color-input" value="${term.color}" onchange="app.onSelectColor(${idx}, this.value)" />
+                </div>
+            </div>
+            <div class="field">
+                <label>Variable name</label>
+                <input type="text" value="${term.label}" oninput="app.onUpdateTerm(${idx}, 'label', this.value)"/>
+            </div>
+            <div class="field">
+                <label>Value</label>
+                <input type="number" value="${term.value}" oninput="app.onUpdateTerm(${idx}, 'value', this.value)"/>
+            </div>
             <button class="btn-remove-term" onclick="app.onRemoveTerm(${idx})">
                 <i data-lucide="x"></i>
             </button>
@@ -54,6 +76,13 @@ function renderTermsEditor() {
   elAddTermBtn.disabled = chart.terms.length >= 5
   
   lucide.createIcons()
+}
+
+function getColorSwatchesHTML(idx) {
+  const colors = utilService.getChartColors()
+  return colors.map(color => 
+    `<button class="color-swatch" style="background: ${color}" onclick="app.onSelectColor(${idx}, '${color}')"></button>`
+  ).join('')
 }
 
 function onUpdateTerm(idx, field, value) {
@@ -71,6 +100,34 @@ function onRemoveTerm(idx) {
   chartService.removeTerm(idx)
   renderTermsEditor()
   renderChart()
+}
+
+function onToggleColorPicker(idx) {
+  const elDropdown = document.querySelector(`.color-picker-dropdown[data-idx="${idx}"]`)
+  const isHidden = elDropdown.classList.contains('hidden')
+  
+  // Close all dropdowns first
+  document.querySelectorAll('.color-picker-dropdown').forEach(el => el.classList.add('hidden'))
+  
+  if (isHidden) {
+    elDropdown.classList.remove('hidden')
+  }
+}
+
+function onSelectColor(idx, color) {
+  chartService.updateTerm(idx, 'color', color)
+  onCloseColorPicker()
+  renderTermsEditor()
+  renderChart()
+}
+
+function onOpenColorPicker(idx) {
+  const elInput = document.querySelector(`.color-picker-dropdown[data-idx="${idx}"] .hidden-color-input`)
+  elInput.click()
+}
+
+function onCloseColorPicker() {
+  document.querySelectorAll('.color-picker-dropdown').forEach(el => el.classList.add('hidden'))
 }
 
 function renderChart() {

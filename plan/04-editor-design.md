@@ -22,7 +22,32 @@ When clicking the color indicator:
 
 ## Implementation Steps
 
-### 1. Update HTML Template (editor.controller.js)
+### 1. Update Util Service (util.service.js)
+Export the color palette:
+```javascript
+export const utilService = {
+    getNextChartColor,
+    getChartColors,
+}
+
+const gChartColors = ['#a8d5e5', '#7ec8e3', '#5ab4d4', '#3a9fc5', '#235e7b']
+
+function getChartColors() {
+    return gChartColors
+}
+```
+
+### 2. Update HTML Template (editor.controller.js)
+Generate swatches dynamically from `utilService.getChartColors()`:
+```javascript
+function getColorSwatchesHTML(idx) {
+    const colors = utilService.getChartColors()
+    return colors.map(color => 
+        `<button class="color-swatch" style="background: ${color}" onclick="app.onSelectColor(${idx}, '${color}')"></button>`
+    ).join('')
+}
+```
+
 New structure for term row:
 ```html
 <div class="term-row">
@@ -32,12 +57,7 @@ New structure for term row:
         </button>
         <div class="color-picker-dropdown hidden">
             <div class="color-swatches">
-                <!-- 5 clickable color squares - each selects that color -->
-                <button class="color-swatch" style="background: #a8d5e5" onclick="app.onSelectColor(${idx}, '#a8d5e5')"></button>
-                <button class="color-swatch" style="background: #7ec8e3" onclick="app.onSelectColor(${idx}, '#7ec8e3')"></button>
-                <button class="color-swatch" style="background: #5ab4d4" onclick="app.onSelectColor(${idx}, '#5ab4d4')"></button>
-                <button class="color-swatch" style="background: #3a9fc5" onclick="app.onSelectColor(${idx}, '#3a9fc5')"></button>
-                <button class="color-swatch" style="background: #235e7b" onclick="app.onSelectColor(${idx}, '#235e7b')"></button>
+                ${getColorSwatchesHTML(idx)}
             </div>
             <button class="color-other" onclick="app.onOpenColorPicker(${idx})">Other...</button>
             <input type="color" class="hidden-color-input" />
@@ -57,16 +77,20 @@ New structure for term row:
 </div>
 ```
 
-**Note on color swatches:** Each `.color-swatch` is a small square button filled with one of the 5 blue colors. Clicking it selects that color for the term.
+**Note on color swatches:** Colors come from `utilService.getChartColors()` - single source of truth.
 
-### 2. Add Color Picker Handlers (editor.controller.js)
+### 3. Add Color Picker Handlers (editor.controller.js)
+Import utilService and add handlers:
+```javascript
+import { utilService } from '../services/util.service.js'
+```
 - `onToggleColorPicker(idx)` - show/hide dropdown for that term
 - `onSelectColor(idx, color)` - select preset color, close dropdown
 - `onOpenColorPicker(idx)` - trigger click on hidden color input
 - `onCloseColorPicker()` - close any open dropdown
 - Use invisible backdrop overlay when dropdown open - clicking it calls `onCloseColorPicker()`
 
-### 3. Wire to window.app (main.js)
+### 4. Wire to window.app (main.js)
 ```javascript
 onToggleColorPicker: editorController.onToggleColorPicker,
 onSelectColor: editorController.onSelectColor,
@@ -74,7 +98,7 @@ onOpenColorPicker: editorController.onOpenColorPicker,
 onCloseColorPicker: editorController.onCloseColorPicker,
 ```
 
-### 4. Style the term row (editor.css)
+### 5. Style the term row (editor.css)
 - `.term-row` - white background, border-radius, subtle shadow, flex layout
 - `.color-picker-wrapper` - position relative (for dropdown positioning)
 - `.color-indicator` - button with paint-bucket icon

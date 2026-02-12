@@ -42,6 +42,106 @@
     margin-block-end: 0.5em;
 }
 
+.term-row {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    background: #fff;
+    padding: 1em;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-block-end: 0.75em;
+}
+
+.color-picker-wrapper {
+    position: relative;
+}
+
+.color-indicator {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25em;
+}
+
+.color-indicator i {
+    width: 24px;
+    height: 24px;
+}
+
+.color-picker-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 0.75em;
+    z-index: 100;
+    min-width: 140px;
+}
+
+.color-picker-dropdown.hidden {
+    display: none;
+}
+
+.color-swatches {
+    display: flex;
+    gap: 0.5em;
+    margin-block-end: 0.5em;
+}
+
+.color-swatch {
+    width: 24px;
+    height: 24px;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.color-swatch:hover {
+    border-color: #333;
+}
+
+.color-other {
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    font-size: 0.875em;
+    padding: 0.25em 0;
+}
+
+.color-other:hover {
+    color: #333;
+}
+
+.hidden-color-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.term-row .field {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.term-row .field label {
+    font-size: 0.75em;
+    color: #888;
+    margin-block-end: 0.25em;
+}
+
+.term-row .field input {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0.5em;
+    font-size: 1em;
+}
+
 .btn-remove-term {
     background: none;
     border: none;

@@ -5,6 +5,10 @@ window.app = {
   onUpdateTerm: editorController.onUpdateTerm,
   onAddTerm: editorController.onAddTerm,
   onRemoveTerm: editorController.onRemoveTerm,
+  onToggleColorPicker: editorController.onToggleColorPicker,
+  onSelectColor: editorController.onSelectColor,
+  onOpenColorPicker: editorController.onOpenColorPicker,
+  onCloseColorPicker: editorController.onCloseColorPicker,
   onInit,
   navigateTo
 }
