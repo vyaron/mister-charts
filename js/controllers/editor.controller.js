@@ -10,6 +10,7 @@ export const editorController = {
   onCloseColorPicker,
   onUpdateChartTitle,
   onUpdateChartFont,
+  onToggleValueMode,
 }
 
 import { chartService } from "../services/chart.service.js"
@@ -155,6 +156,14 @@ function onUpdateChartFont(font) {
   renderChart()
 }
 
+function onToggleValueMode(mode) {
+  chartService.setValueType(mode)
+  document.querySelectorAll('.value-toggle .toggle-option').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode)
+  })
+  renderChart()
+}
+
 function renderChart() {
   const chart = chartService.getChart()
   const canvas = document.querySelector("canvas")
@@ -203,9 +212,15 @@ function renderChartLegend(ctx, chart) {
   let startX = (ctx.canvas.width - totalWidth) / 2
   const lineHeight = 14
   
+  const total = chart.terms.reduce((sum, term) => sum + Number(term.value), 0)
+  
   chart.terms.forEach((term, idx) => {
-    const label = term.label || `Term ${idx + 1}`
-    const lines = wrapText(label, 10)
+    let displayText = term.label || `Term ${idx + 1}`
+    if (chart.valueType === 'percent') {
+      const percent = total ? Math.round((term.value / total) * 100) : 0
+      displayText += ` (${percent}%)`
+    }
+    const lines = wrapText(displayText, 10)
     
     // Draw color square
     ctx.fillStyle = term.color

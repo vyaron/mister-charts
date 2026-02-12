@@ -36,7 +36,13 @@
               oninput="app.onUpdateChartTitle(this.value)"
             />
             <section class="terms-editor-container"></section>
-            <button class="add-term-btn" onclick="app.onAddTerm()">Add variable <i data-lucide="plus" class="icon"></i></button>
+            <div class="terms-actions">
+              <button class="add-term-btn" onclick="app.onAddTerm()">Add variable <i data-lucide="plus" class="icon"></i></button>
+              <div class="value-toggle">
+                <button class="toggle-option" data-mode="percent" onclick="app.onToggleValueMode('percent')">%</button>
+                <button class="toggle-option active" data-mode="value" onclick="app.onToggleValueMode('value')">123</button>
+              </div>
+            </div>
             <div class="field font-field">
               <label>Font</label>
               <select class="font-select" onchange="app.onUpdateChartFont(this.value)"></select>

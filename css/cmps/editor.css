@@ -1,3 +1,10 @@
+.terms-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.5em;
+}
+
 .add-term-btn {
     display: inline-flex;
     align-items: center;
@@ -22,6 +29,34 @@
     &:disabled {
         opacity: 0.5;
         cursor: not-allowed;
+    }
+}
+
+.value-toggle {
+    display: flex;
+    background-color: var(--gray3);
+    border-radius: 1em;
+    padding: 0.15em;
+
+    .toggle-option {
+        padding: 0.25em 0.75em;
+        border: none;
+        background: none;
+        border-radius: 0.85em;
+        font-size: 0.875em;
+        color: var(--gray6);
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &.active {
+            background-color: white;
+            color: var(--color1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        &:hover:not(.active) {
+            color: var(--gray7);
+        }
     }
 }
 

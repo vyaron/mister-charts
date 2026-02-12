@@ -11,6 +11,7 @@ window.app = {
   onCloseColorPicker: editorController.onCloseColorPicker,
   onUpdateChartTitle: editorController.onUpdateChartTitle,
   onUpdateChartFont: editorController.onUpdateChartFont,
+  onToggleValueMode: editorController.onToggleValueMode,
   onInit,
   navigateTo
 }
