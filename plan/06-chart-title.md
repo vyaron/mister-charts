@@ -48,7 +48,5 @@ In `renderEditor()`, set the input value to current chart title:
 document.querySelector('.chart-title-input').value = chartService.getChart().title
 ```
 
-## Questions
-
-1. **Empty title** - Should we show placeholder text on canvas if title is empty?
-No
+## Decisions
+- **Empty title**: No placeholder on canvas - just show nothing

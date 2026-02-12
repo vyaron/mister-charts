@@ -8,6 +8,7 @@ export const editorController = {
   onSelectColor,
   onOpenColorPicker,
   onCloseColorPicker,
+  onUpdateChartTitle,
 }
 
 import { chartService } from "../services/chart.service.js"
@@ -17,6 +18,9 @@ function renderEditor() {
   renderChartTypes()
   renderTermsEditor()
   renderChart()
+  
+  const chart = chartService.getChart()
+  document.querySelector('.chart-title-input').value = chart.title
 }
 
 function renderChartTypes() {
@@ -128,6 +132,11 @@ function onOpenColorPicker(idx) {
 
 function onCloseColorPicker() {
   document.querySelectorAll('.color-picker-dropdown').forEach(el => el.classList.add('hidden'))
+}
+
+function onUpdateChartTitle(title) {
+  chartService.setChartTitle(title)
+  renderChart()
 }
 
 function renderChart() {

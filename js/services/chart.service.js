@@ -4,6 +4,7 @@ export const chartService = {
   getChart,
   getChartTypes,
   setChartType,
+  setChartTitle,
   addTerm,
   updateTerm,
   removeTerm,
@@ -50,6 +51,10 @@ function getChartTypes() {
 
 function setChartType(type) {
   gChart.type = type
+}
+
+function setChartTitle(title) {
+  gChart.title = title
 }
 
 function addTerm() {

@@ -9,6 +9,7 @@ window.app = {
   onSelectColor: editorController.onSelectColor,
   onOpenColorPicker: editorController.onOpenColorPicker,
   onCloseColorPicker: editorController.onCloseColorPicker,
+  onUpdateChartTitle: editorController.onUpdateChartTitle,
   onInit,
   navigateTo
 }

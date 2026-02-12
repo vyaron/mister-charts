@@ -32,6 +32,7 @@
               type="text"
               placeholder="Chart Title"
               class="chart-title-input"
+              oninput="app.onUpdateChartTitle(this.value)"
             />
             <section class="terms-editor-container"></section>
             <button class="btn add-term-btn" onclick="app.onAddTerm()">Add Term</button>
