@@ -114,3 +114,7 @@ onCloseColorPicker: editorController.onCloseColorPicker,
 - **Dropdown position**: Below the color indicator
 - **Click outside**: Closes the dropdown
 - **Color swatches**: 5 small colored squares user can click to select a preset blue
+
+
+## Extra points
+- limit the variable name to 20 chars

@@ -10,6 +10,7 @@ window.app = {
   onOpenColorPicker: editorController.onOpenColorPicker,
   onCloseColorPicker: editorController.onCloseColorPicker,
   onUpdateChartTitle: editorController.onUpdateChartTitle,
+  onUpdateChartFont: editorController.onUpdateChartFont,
   onInit,
   navigateTo
 }

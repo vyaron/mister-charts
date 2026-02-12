@@ -88,3 +88,6 @@ renderChartLegend(ctx, chart)
 ## Decisions
 - **Legend layout**: Centered
 - **Long labels**: Wrap to next line if needed
+
+## extra points
+- wrap the term on the canvas after 10 chars

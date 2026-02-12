@@ -9,6 +9,7 @@ export const editorController = {
   onOpenColorPicker,
   onCloseColorPicker,
   onUpdateChartTitle,
+  onUpdateChartFont,
 }
 
 import { chartService } from "../services/chart.service.js"
@@ -17,10 +18,20 @@ import { utilService } from "../services/util.service.js"
 function renderEditor() {
   renderChartTypes()
   renderTermsEditor()
+  renderFontSelector()
   renderChart()
   
   const chart = chartService.getChart()
   document.querySelector('.chart-title-input').value = chart.title
+}
+
+function renderFontSelector() {
+  const fonts = utilService.getFonts()
+  const chart = chartService.getChart()
+  const strHTMLs = fonts.map(font => 
+    `<option value="${font}" ${chart.style.font === font ? 'selected' : ''}>${font}</option>`
+  )
+  document.querySelector('.font-select').innerHTML = strHTMLs.join('')
 }
 
 function renderChartTypes() {
@@ -61,7 +72,7 @@ function renderTermsEditor() {
             </div>
             <div class="field">
                 <label>Variable name</label>
-                <input type="text" value="${term.label}" oninput="app.onUpdateTerm(${idx}, 'label', this.value)"/>
+                <input type="text" value="${term.label}" maxlength="20" oninput="app.onUpdateTerm(${idx}, 'label', this.value)"/>
             </div>
             <div class="field">
                 <label>Value</label>
@@ -139,6 +150,11 @@ function onUpdateChartTitle(title) {
   renderChart()
 }
 
+function onUpdateChartFont(font) {
+  chartService.setChartFont(font)
+  renderChart()
+}
+
 function renderChart() {
   const chart = chartService.getChart()
   const canvas = document.querySelector("canvas")
@@ -166,7 +182,7 @@ function renderChart() {
 
 function renderChartTitle(ctx, chart) {
   ctx.fillStyle = '#333'
-  ctx.font = 'bold 18px Arial'
+  ctx.font = `bold 18px ${chart.style.font}`
   ctx.textAlign = 'center'
   ctx.fillText(chart.title, ctx.canvas.width / 2, 30)
 }
@@ -184,7 +200,7 @@ function renderChartLegend(ctx, chart) {
     
     // Draw label text
     ctx.fillStyle = '#333'
-    ctx.font = '12px Arial'
+    ctx.font = `12px ${chart.style.font}`
     ctx.textAlign = 'left'
     ctx.fillText(term.label || `Term ${idx + 1}`, startX + 16, legendY)
     

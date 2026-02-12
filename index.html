@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mister Charts</title>
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk&family=Roboto&family=Open+Sans&family=Lato&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/main.css" />
   </head>
   <body onload="app.onInit()">
@@ -35,7 +36,11 @@
               oninput="app.onUpdateChartTitle(this.value)"
             />
             <section class="terms-editor-container"></section>
-            <button class="btn add-term-btn" onclick="app.onAddTerm()">Add Term</button>
+            <button class="btn add-term-btn" onclick="app.onAddTerm()">Add Variable</button>
+            <div class="field font-field">
+              <label>Font</label>
+              <select class="font-select" onchange="app.onUpdateChartFont(this.value)"></select>
+            </div>
           </div>
           <div class="panel chart-preview">
             <h4>Chart Preview</h4>
