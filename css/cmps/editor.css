@@ -1,4 +1,29 @@
+.add-term-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    background: none;
+    border: none;
+    color: var(--gray6);
+    font-size: 0.875em;
+    cursor: pointer;
+    padding: 0.5em 0;
 
+    .icon {
+        width: 1em;
+        height: 1em;
+    }
+
+    &:hover {
+        color: var(--gray7);
+        background-color: unset;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
 
 .chart-preview  {
 
