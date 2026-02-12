@@ -1,0 +1,36 @@
+
+
+.chart-preview  {
+
+
+    canvas {
+        width: 100%;
+        height: 300px;
+        background-color: var(--gray1);
+        border: 1px solid var(--gray4);
+        border-radius: 8px;
+    }
+
+}
+
+
+.chart-types-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1em;
+    justify-content: center;
+}
+
+
+.chart-types-container .chart-type {
+    width: 140px;
+    height: 100px;
+    background-color: var(--bg3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color1);
+    font-size: 1em;
+    text-align: center;
+    cursor: pointer;
+}

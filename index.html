@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mister Charts</title>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link rel="stylesheet" href="css/main.css" />
+  </head>
+  <body onload="app.onInit()">
+    <header class="main-header">
+      <h1>Mister Charts</h1>
+      <i data-lucide="volume-2"></i>
+      <nav>
+        <button class="btn" onclick="app.navigateTo('home')">Home</button>
+        <button class="btn" onclick="app.navigateTo('editor')">Editor</button>
+        <button class="btn" onclick="app.navigateTo('gallery')">Gallery</button>
+      </nav>
+    </header>
+    <div class="container">
+      <section class="page home-page">
+        <h3>Home</h3>
+        <button class="btn" onclick="app.navigateTo('editor')">
+          Create Chart
+        </button>
+      </section>
+      <section class="page editor-page active">
+        <h3>Editor</h3>
+        <div class="flex">
+          <div class="panel chart-editor">
+            <input
+              type="text"
+              placeholder="Chart Title"
+              class="chart-title-input"
+            />
+            <section class="terms-editor-container"></section>
+            <button class="btn add-term-btn">Add Term</button>
+          </div>
+          <div class="panel chart-preview">
+            <h4>Chart Preview</h4>
+            <canvas></canvas>
+            <section class="chart-types-container"></section>
+          </div>
+        </div>
+        
+      </section>
+      <section class="page gallery-page">
+        <h3>Gallery</h3>
+        <section class="gallery"></section>
+      </section>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+
+    <script>
+      setTimeout(() => {
+        lucide.createIcons();
+      }, 300);
+    </script>
+  </body>
+</html>

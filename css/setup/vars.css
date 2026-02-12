@@ -1,0 +1,23 @@
+:root {
+    --bg1: darkslateblue;
+    --bg2: darkorchid;
+    --bg3: darkmagenta;
+
+    --color1: white;
+    --color2: gold;
+
+
+    --gray0: #f9f9ff;
+    --gray1: #ddd;
+    --gray2: #bbb;
+    --gray3: #999;
+    --gray4: #777;
+    --gray5: #555;
+    --gray6: #333;
+
+
+}
+
+/* Another theme */
+:root {
+}

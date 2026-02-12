@@ -1,0 +1,33 @@
+
+.container {
+    padding: 0 1em;
+}
+
+
+.page {
+    display: none;
+    &.active {
+        display: block;
+    }
+}
+
+.panel {
+    background-color: var(--gray0);
+    padding: 1em;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);    
+    margin: 0.5em;
+}
+
+.main-layout {
+    display: grid;
+    grid-template-columns: minmax(16px, 1fr) minmax(auto, 600px) minmax(16px, 1fr);
+}
+
+.main-layout>*:not(.full) {
+    grid-column: 2/-2;
+}
+
+.main-layout>.full {
+    grid-column: 1/-1;
+}

@@ -1,0 +1,9 @@
+header.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg1);
+    color: var(--color1);
+    padding: 1em;
+    margin-bottom: 1em;
+}
