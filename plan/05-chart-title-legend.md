@@ -91,3 +91,4 @@ renderChartLegend(ctx, chart)
 
 ## extra points
 - wrap the term on the canvas after 10 chars
+- set canvas width based on parent container

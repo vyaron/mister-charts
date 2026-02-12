@@ -160,8 +160,9 @@ function renderChart() {
   const canvas = document.querySelector("canvas")
   const ctx = canvas.getContext("2d")
   
-  // Set actual pixel dimensions
-  ctx.canvas.width = canvas.offsetWidth
+  // Set actual pixel dimensions from parent container
+  const container = canvas.parentElement
+  ctx.canvas.width = container.clientWidth
   ctx.canvas.height = 420
   
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
@@ -187,22 +188,36 @@ function renderChartTitle(ctx, chart) {
   ctx.fillText(chart.title, ctx.canvas.width / 2, 30)
 }
 
+function wrapText(text, maxChars) {
+  const lines = []
+  for (let i = 0; i < text.length; i += maxChars) {
+    lines.push(text.slice(i, i + maxChars))
+  }
+  return lines
+}
+
 function renderChartLegend(ctx, chart) {
-  const legendY = ctx.canvas.height - 15
+  const legendY = ctx.canvas.height - 25
   const itemWidth = 100
   const totalWidth = chart.terms.length * itemWidth
   let startX = (ctx.canvas.width - totalWidth) / 2
+  const lineHeight = 14
   
   chart.terms.forEach((term, idx) => {
+    const label = term.label || `Term ${idx + 1}`
+    const lines = wrapText(label, 10)
+    
     // Draw color square
     ctx.fillStyle = term.color
     ctx.fillRect(startX, legendY - 10, 12, 12)
     
-    // Draw label text
+    // Draw label text (wrapped)
     ctx.fillStyle = '#333'
     ctx.font = `12px ${chart.style.font}`
     ctx.textAlign = 'left'
-    ctx.fillText(term.label || `Term ${idx + 1}`, startX + 16, legendY)
+    lines.forEach((line, lineIdx) => {
+      ctx.fillText(line, startX + 16, legendY + (lineIdx * lineHeight))
+    })
     
     startX += itemWidth
   })
