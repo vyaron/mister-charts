@@ -3,6 +3,7 @@ import {editorController} from './controllers/editor.controller.js'
 window.app = {
   onSelectChartType: editorController.onSelectChartType,
   onUpdateTerm: editorController.onUpdateTerm,
+  onAddTerm: editorController.onAddTerm,
   onInit,
   navigateTo
 }

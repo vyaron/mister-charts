@@ -2,6 +2,7 @@ export const editorController = {
   renderEditor,
   onSelectChartType,
   onUpdateTerm,
+  onAddTerm,
 }
 
 import { chartService } from "../services/chart.service.js"
@@ -44,10 +45,19 @@ function renderTermsEditor() {
   })
   const elTermsEditor = document.querySelector(".terms-editor-container")
   elTermsEditor.innerHTML = strHTMLs.join("")
+  
+  const elAddTermBtn = document.querySelector('.add-term-btn')
+  elAddTermBtn.disabled = chart.terms.length >= 5
 }
 
 function onUpdateTerm(idx, field, value) {
   chartService.updateTerm(idx, field, value)
+  renderChart()
+}
+
+function onAddTerm() {
+  chartService.addTerm()
+  renderTermsEditor()
   renderChart()
 }
 

@@ -1,3 +1,5 @@
+import { utilService } from './util.service.js'
+
 export const chartService = {
   getChart,
   getChartTypes,
@@ -31,16 +33,8 @@ var gChart = {
   },
   valueType: "value", // percent
   terms: [
-    {
-      label: "",
-      value: 1,
-      color: "#235e7b",
-    },
-    {
-      label: "",
-      value: 2,
-      color: "#11227b",
-    },
+    _createTerm(0),
+    _createTerm(1),
   ],
 }
 
@@ -58,7 +52,19 @@ function setChartType(type) {
   gChart.type = type
 }
 
-function addTerm() {}
+function addTerm() {
+  if (gChart.terms.length >= 5) return
+  gChart.terms.push(_createTerm(gChart.terms.length))
+}
+
+function _createTerm(idx) {
+  return {
+    label: '',
+    value: 1,
+    color: utilService.getNextChartColor(idx)
+  }
+}
+
 function updateTerm(idx, key, val) {
   gChart.terms[idx][key] = val
 }

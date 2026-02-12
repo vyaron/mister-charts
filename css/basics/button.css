@@ -9,8 +9,15 @@
     text-align: center;
     text-decoration: none;
     transition: background-color 0.3s;
+    cursor: pointer;
 }
 
 .btn:hover {
     background-color: var(--bg3);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: var(--bg2);
 }
