@@ -40,8 +40,9 @@ function renderChartTypes() {
   const strHTMLs = charts.map((chart) => {
     return `
         <div class="chart-type" onclick="app.onSelectChartType('${chart.type}')">
-            <i data-lucide="${chart.icon}"></i>
-            <h5>${chart.name}</h5>
+        <img src="img/chart/${chart.type}.svg" alt="${chart.name} icon" />
+        <h5>${chart.name}</h5>
+        <i data-lucide="${chart.icon}"></i>
         </div>
         `
   })
@@ -179,11 +180,11 @@ function renderChart() {
   renderChartTitle(ctx, chart)
   
   switch (chart.type) {
-    case "column":
-      renderColumnChart(ctx, chart)
+    case "bars":
+      renderBarsChart(ctx, chart)
       break
-    case "line":
-      renderLineChart(ctx, chart)
+    case "circles":
+      renderCirclesChart(ctx, chart)
       break
   }
   
@@ -209,11 +210,18 @@ function renderChartLegend(ctx, chart) {
   const sidePadding = 40
   const chartWidth = ctx.canvas.width - (sidePadding * 2)
   const legendY = ctx.canvas.height - 80
-  const columnWidth = chartWidth / chart.terms.length
   const total = chart.terms.reduce((sum, term) => sum + Number(term.value), 0)
   
+  // Different spacing for circles vs bars
+  const isCircles = chart.type === 'circles'
+  const spacing = isCircles 
+    ? chartWidth / (chart.terms.length + 1)
+    : chartWidth / chart.terms.length
+  
   chart.terms.forEach((term, idx) => {
-    const centerX = sidePadding + idx * columnWidth + columnWidth / 2
+    const centerX = isCircles
+      ? sidePadding + (idx + 1) * spacing
+      : sidePadding + idx * spacing + spacing / 2
     const label = term.label || `Term ${idx + 1}`
     const percent = total ? Math.round((term.value / total) * 100) : 0
     
@@ -242,7 +250,23 @@ function renderChartLegend(ctx, chart) {
   })
 }
 
-function renderColumnChart(ctx, chart) {
+function drawRoundedBar(ctx, x, y, width, height, radius) {
+  if (height < radius * 2) radius = height / 2
+  ctx.beginPath()
+  ctx.moveTo(x + radius, y)
+  ctx.lineTo(x + width - radius, y)
+  ctx.arcTo(x + width, y, x + width, y + radius, radius)
+  ctx.lineTo(x + width, y + height - radius)
+  ctx.arcTo(x + width, y + height, x + width - radius, y + height, radius)
+  ctx.lineTo(x + radius, y + height)
+  ctx.arcTo(x, y + height, x, y + height - radius, radius)
+  ctx.lineTo(x, y + radius)
+  ctx.arcTo(x, y, x + radius, y, radius)
+  ctx.closePath()
+  ctx.fill()
+}
+
+function renderBarsChart(ctx, chart) {
   const topPadding = 70
   const bottomPadding = 120
   const sidePadding = 40
@@ -251,21 +275,31 @@ function renderColumnChart(ctx, chart) {
   
   const maxValue = Math.max(...chart.terms.map((term) => term.value))
   const columnWidth = chartWidth / chart.terms.length
-  const barWidth = Math.min(columnWidth * 0.7, 80)
+  const barWidth = Math.min(columnWidth * 0.3, 20)
+  const radius = barWidth / 2
+  
   chart.terms.forEach((term, idx) => {
-    const barHeight = (term.value / maxValue) * chartHeight
     const barX = sidePadding + idx * columnWidth + (columnWidth - barWidth) / 2
+    
+    // Draw gray background track
+    ctx.fillStyle = '#e5e5e5'
+    drawRoundedBar(ctx, barX, topPadding, barWidth, chartHeight, radius)
+    
+    // Draw colored bar
+    const barHeight = (term.value / maxValue) * chartHeight
     ctx.fillStyle = term.color
-    ctx.fillRect(
-      barX,
-      topPadding + chartHeight - barHeight,
-      barWidth,
-      barHeight,
-    )
+    drawRoundedBar(ctx, barX, topPadding + chartHeight - barHeight, barWidth, barHeight, radius)
   })
 }
 
-function renderLineChart(ctx, chart) {
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1, 3), 16)
+  const g = parseInt(hex.slice(3, 5), 16)
+  const b = parseInt(hex.slice(5, 7), 16)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
+function renderCirclesChart(ctx, chart) {
   const topPadding = 70
   const bottomPadding = 120
   const sidePadding = 40
@@ -273,20 +307,25 @@ function renderLineChart(ctx, chart) {
   const chartWidth = ctx.canvas.width - (sidePadding * 2)
   
   const maxValue = Math.max(...chart.terms.map((term) => term.value))
-  const columnWidth = chartWidth / chart.terms.length
-  ctx.beginPath()
-  chart.terms.forEach((term, idx) => {
-    const x = sidePadding + idx * columnWidth + columnWidth / 2
-    const y = topPadding + chartHeight - (term.value / maxValue) * chartHeight
-    if (idx === 0) ctx.moveTo(x, y)
-    else ctx.lineTo(x, y)
-
-    ctx.fillStyle = term.color
+  const maxRadius = Math.min(chartHeight / 2, chartWidth / (chart.terms.length + 1))
+  const minRadius = maxRadius * 0.3
+  
+  // Calculate circle positions - spread across the width with overlap
+  const centerY = topPadding + chartHeight / 2
+  const spacing = chartWidth / (chart.terms.length + 1)
+  
+  // Sort terms by value to draw larger circles first (behind smaller ones)
+  const sortedTerms = chart.terms
+    .map((term, idx) => ({ ...term, originalIdx: idx }))
+    .sort((a, b) => b.value - a.value)
+  
+  sortedTerms.forEach((term) => {
+    const radius = minRadius + ((term.value / maxValue) * (maxRadius - minRadius))
+    const centerX = sidePadding + (term.originalIdx + 1) * spacing
+    
+    ctx.fillStyle = hexToRgba(term.color, 0.7)
     ctx.beginPath()
-    ctx.arc(x, y, 5, 0, 2 * Math.PI)
+    ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI)
     ctx.fill()
   })
-  ctx.strokeStyle = chart.terms[0].color
-  ctx.lineWidth = 2
-  ctx.stroke()
 }

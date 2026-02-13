@@ -14,20 +14,20 @@ export const chartService = {
 
 const gChartTypes = [
   {
-    type: "column",
-    name: "Column Chart",
+    type: "bars",
+    name: "Bars",
     icon: "chart-column"
   },
   {
-    type: "line",
-    name: "Line Chart",
+    type: "circles",
+    name: "Circles",
     icon: "chart-line"
-  }
+  },
 ]
 
 
 var gChart = {
-  type: "column",
+  type: "bars",
   title: "Elections Results",
   style: {
     font: "Arial",
