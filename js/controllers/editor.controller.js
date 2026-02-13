@@ -191,11 +191,14 @@ function renderChart(progress = 1) {
   renderChartTitle(ctx, chart)
   
   switch (chart.type) {
-    case "bars":
+    case 'bars':
       renderBarsChart(ctx, chart, progress)
       break
-    case "circles":
+    case 'circles':
       renderCirclesChart(ctx, chart, progress)
+      break
+    case 'rectangles':
+      renderRectanglesChart(ctx, chart, progress)
       break
   }
   
@@ -223,20 +226,31 @@ function renderChartLegend(ctx, chart, progress = 1) {
   const legendY = ctx.canvas.height - 80
   const total = chart.terms.reduce((sum, term) => sum + Number(term.value), 0)
   
-  // Different spacing for circles vs bars
-  const isCircles = chart.type === 'circles'
-  const spacing = isCircles 
-    ? chartWidth / (chart.terms.length + 1)
-    : chartWidth / chart.terms.length
-  
   // Legend starts at 70% progress, slower fade in
   const legendProgress = Math.max(0, (progress - 0.7) / 0.3)
   ctx.globalAlpha = legendProgress
   
+  // Calculate legend positions based on chart type
+  const legendPositions = chart.terms.map((term, idx) => {
+    if (chart.type === 'circles') {
+      const spacing = chartWidth / (chart.terms.length + 1)
+      return sidePadding + (idx + 1) * spacing
+    } else if (chart.type === 'rectangles') {
+      // Center of each rectangle segment
+      let x = sidePadding
+      for (let i = 0; i < idx; i++) {
+        x += (chart.terms[i].value / total) * chartWidth
+      }
+      return x + ((term.value / total) * chartWidth) / 2
+    } else {
+      // bars - evenly spaced
+      const spacing = chartWidth / chart.terms.length
+      return sidePadding + idx * spacing + spacing / 2
+    }
+  })
+  
   chart.terms.forEach((term, idx) => {
-    const centerX = isCircles
-      ? sidePadding + (idx + 1) * spacing
-      : sidePadding + idx * spacing + spacing / 2
+    const centerX = legendPositions[idx]
     const label = term.label || `Term ${idx + 1}`
     const percent = total ? Math.round((term.value / total) * 100) : 0
     
@@ -356,6 +370,104 @@ function renderCirclesChart(ctx, chart, progress = 1) {
     ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI)
     ctx.fill()
   })
+}
+
+function renderRectanglesChart(ctx, chart, progress = 1) {
+  const topPadding = 70
+  const bottomPadding = 120
+  const sidePadding = 40
+  const chartHeight = ctx.canvas.height - topPadding - bottomPadding
+  const chartWidth = ctx.canvas.width - (sidePadding * 2)
+  
+  const total = chart.terms.reduce((sum, term) => sum + Number(term.value), 0)
+  if (total === 0) return
+  
+  const barHeight = Math.min(chartHeight * 0.6, 200)
+  const barY = topPadding + (chartHeight - barHeight) / 2
+  const radius = 16
+  
+  // Phase 1: First rectangle fills entire bar (0-40% of progress)
+  // Phase 2: Other rectangles animate on top (40-100% of progress)
+  const phase1End = 0.4
+  const fillProgress = Math.min(progress / phase1End, 1)
+  const overlayProgress = Math.max(0, (progress - phase1End) / (1 - phase1End))
+  
+  // Draw first rectangle filling the entire bar with animation
+  if (chart.terms.length > 0) {
+    const fillWidth = chartWidth * fillProgress
+    if (fillWidth > 0) {
+      ctx.fillStyle = chart.terms[0].color
+      ctx.beginPath()
+      drawRoundedRect(ctx, sidePadding, barY, fillWidth, barHeight, radius)
+      ctx.fill()
+    }
+  }
+  
+  // Then draw subsequent rectangles on top, animating from their position
+  if (overlayProgress > 0 && chart.terms.length > 1) {
+    let currentX = sidePadding + (chart.terms[0].value / total) * chartWidth
+    
+    for (let idx = 1; idx < chart.terms.length; idx++) {
+      const term = chart.terms[idx]
+      const fullWidth = (term.value / total) * chartWidth
+      // Higher stagger (0.8) makes them animate one by one
+      const itemProgress = getStaggeredProgress(overlayProgress, idx - 1, chart.terms.length - 1, 0.8)
+      const width = fullWidth * itemProgress
+      
+      if (width > 0) {
+        ctx.fillStyle = term.color
+        ctx.beginPath()
+        
+        const isLast = idx === chart.terms.length - 1
+        
+        if (isLast) {
+          // Last rectangle - round right corners
+          drawRoundedRectRight(ctx, currentX, barY, width, barHeight, radius)
+        } else {
+          // Middle rectangles - no rounded corners
+          ctx.rect(currentX, barY, width, barHeight)
+        }
+        ctx.fill()
+      }
+      
+      currentX += fullWidth
+    }
+  }
+}
+
+function drawRoundedRect(ctx, x, y, width, height, radius) {
+  radius = Math.min(radius, width / 2, height / 2)
+  ctx.moveTo(x + radius, y)
+  ctx.lineTo(x + width - radius, y)
+  ctx.arcTo(x + width, y, x + width, y + radius, radius)
+  ctx.lineTo(x + width, y + height - radius)
+  ctx.arcTo(x + width, y + height, x + width - radius, y + height, radius)
+  ctx.lineTo(x + radius, y + height)
+  ctx.arcTo(x, y + height, x, y + height - radius, radius)
+  ctx.lineTo(x, y + radius)
+  ctx.arcTo(x, y, x + radius, y, radius)
+}
+
+function drawRoundedRectLeft(ctx, x, y, width, height, radius) {
+  radius = Math.min(radius, width, height / 2)
+  ctx.moveTo(x + radius, y)
+  ctx.lineTo(x + width, y)
+  ctx.lineTo(x + width, y + height)
+  ctx.lineTo(x + radius, y + height)
+  ctx.arcTo(x, y + height, x, y + height - radius, radius)
+  ctx.lineTo(x, y + radius)
+  ctx.arcTo(x, y, x + radius, y, radius)
+}
+
+function drawRoundedRectRight(ctx, x, y, width, height, radius) {
+  radius = Math.min(radius, width, height / 2)
+  ctx.moveTo(x, y)
+  ctx.lineTo(x + width - radius, y)
+  ctx.arcTo(x + width, y, x + width, y + radius, radius)
+  ctx.lineTo(x + width, y + height - radius)
+  ctx.arcTo(x + width, y + height, x + width - radius, y + height, radius)
+  ctx.lineTo(x, y + height)
+  ctx.lineTo(x, y)
 }
 
 // Animation helpers

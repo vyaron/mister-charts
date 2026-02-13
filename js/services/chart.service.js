@@ -23,6 +23,11 @@ const gChartTypes = [
     name: 'Circles',
     icon: 'circle-dot'
   },
+  {
+    type: 'rectangles',
+    name: 'Rectangles',
+    icon: 'rectangle-horizontal'
+  },
 ]
 
 
