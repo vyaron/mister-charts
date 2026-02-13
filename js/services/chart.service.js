@@ -10,6 +10,7 @@ export const chartService = {
   addTerm,
   updateTerm,
   removeTerm,
+  loadChart,
 }
 
 const gChartTypes = [
@@ -92,4 +93,12 @@ function updateTerm(idx, key, val) {
 function removeTerm(idx) {
   if (gChart.terms.length <= 2) return
   gChart.terms.splice(idx, 1)
+}
+
+function loadChart(chartData) {
+  gChart.type = chartData.type
+  gChart.title = chartData.title
+  gChart.style = { ...chartData.style }
+  gChart.valueType = chartData.valueType
+  gChart.terms = chartData.terms.map(t => ({ ...t }))
 }

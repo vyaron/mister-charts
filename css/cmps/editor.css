@@ -48,28 +48,26 @@
 
 .value-toggle {
     display: flex;
-    background-color: var(--gray3);
-    border-radius: 1em;
-    padding: 0.15em;
+    border: 1px solid var(--gray3);
+    border-radius: 2em;
+    overflow: hidden;
 
     .toggle-option {
-        padding: 0.25em 0.75em;
+        padding: 0.5em 1em;
         border: none;
-        background: none;
-        border-radius: 0.85em;
+        background: white;
         font-size: 0.875em;
         color: var(--gray6);
         cursor: pointer;
         transition: all 0.2s;
 
         &.active {
-            background-color: white;
-            color: var(--color1);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            background-color: var(--gray2);
+            color: var(--gray7);
         }
 
         &:hover:not(.active) {
-            color: var(--gray7);
+            background-color: var(--gray1);
         }
     }
 }

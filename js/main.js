@@ -1,4 +1,5 @@
 import {editorController} from './controllers/editor.controller.js'
+import {galleryController} from './controllers/gallery.controller.js'
 
 window.app = {
   onSelectChartType: editorController.onSelectChartType,
@@ -17,6 +18,10 @@ window.app = {
   onCloseDownloadModal: editorController.onCloseDownloadModal,
   onDownloadGIF: editorController.onDownloadGIF,
   onDownloadPNG: editorController.onDownloadPNG,
+  onSaveChart: editorController.onSaveChart,
+  onEditChart: galleryController.onEditChart,
+  onDeleteChart: galleryController.onDeleteChart,
+  onDownloadChart: galleryController.onDownloadChart,
   onInit,
   navigateTo
 }
@@ -31,4 +36,8 @@ function onInit() {
 function navigateTo(page) {
   document.querySelector('.page.active').classList.remove('active')
   document.querySelector(`.page.${page}-page`).classList.add('active')
+  
+  if (page === 'gallery') {
+    galleryController.renderGallery()
+  }
 }

@@ -16,10 +16,12 @@ export const editorController = {
   onCloseDownloadModal,
   onDownloadGIF,
   onDownloadPNG,
+  onSaveChart,
 }
 
 import { chartService } from '../services/chart.service.js'
 import { utilService } from '../services/util.service.js'
+import { galleryService } from '../services/gallery.service.js'
 
 let animationId = null
 
@@ -638,4 +640,22 @@ function onDownloadPNG() {
   a.click()
   
   onCloseDownloadModal()
+}
+
+function onSaveChart() {
+  const canvas = document.querySelector('canvas')
+  const chart = chartService.getChart()
+  
+  renderChart(1) // Make sure chart is fully rendered
+  const thumbnail = canvas.toDataURL('image/png')
+  
+  galleryService.saveChart(chart, thumbnail)
+  showUserMsg('Chart saved to gallery!')
+}
+
+function showUserMsg(msg) {
+  const elMsg = document.querySelector('.user-msg')
+  elMsg.textContent = msg
+  elMsg.classList.add('visible')
+  setTimeout(() => elMsg.classList.remove('visible'), 2000)
 }
