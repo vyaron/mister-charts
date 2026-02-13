@@ -37,7 +37,7 @@ const gChartTypes = [
 ]
 
 var gChart = {
-  type: 'bars',
+  type: 'circles',
   title: 'Elections Results',
   style: {
     font: 'Arial',

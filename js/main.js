@@ -43,4 +43,7 @@ function navigateTo(page) {
   if (page === 'home') {
     lucide.createIcons()
   }
+  if (page === 'editor') {
+    editorController.onPreview()
+  }
 }
