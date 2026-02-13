@@ -21,7 +21,7 @@ const gChartTypes = [
   {
     type: "circles",
     name: "Circles",
-    icon: "chart-line"
+    icon: "circle-dot"
   },
 ]
 

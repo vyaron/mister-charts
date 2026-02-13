@@ -253,3 +253,141 @@
 .btn-remove-term:hover {
     color: #555;
 }
+
+/* Chart Preview Layout */
+.chart-preview-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 1em;
+}
+
+.chart-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--gray2);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--gray6);
+    transition: all 0.2s;
+
+    i {
+        width: 20px;
+        height: 20px;
+    }
+
+    &:hover {
+        background: var(--gray3);
+        color: var(--gray7);
+    }
+}
+
+/* Download Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+
+    &.hidden {
+        display: none;
+    }
+}
+
+.modal {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5em;
+    min-width: 300px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.modal h3 {
+    margin: 0 0 1em;
+    font-size: 1.25em;
+    color: var(--gray7);
+}
+
+.modal-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+
+    &.hidden {
+        display: none;
+    }
+}
+
+.modal-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    padding: 0.75em 1.5em;
+    border: 1px solid var(--gray3);
+    border-radius: 8px;
+    background: white;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    i {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover {
+        background: var(--gray2);
+        border-color: var(--gray4);
+    }
+}
+
+.modal-btn.primary {
+    background: #688FD9;
+    border-color: #688FD9;
+    color: white;
+
+    &:hover {
+        background: #5B719A;
+        border-color: #5B719A;
+    }
+}
+
+.modal-progress {
+    text-align: center;
+
+    &.hidden {
+        display: none;
+    }
+
+    p {
+        margin: 0 0 1em;
+        color: var(--gray6);
+    }
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--gray2);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #688FD9;
+    width: 0;
+    transition: width 0.1s;
+}

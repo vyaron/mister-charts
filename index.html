@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mister Charts</title>
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk&family=Roboto&family=Open+Sans&family=Lato&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/main.css" />
   </head>
@@ -49,7 +50,17 @@
             </div>
           </div>
           <div class="panel chart-preview">
-            <canvas></canvas>
+            <div class="chart-preview-layout">
+              <canvas></canvas>
+              <div class="chart-actions">
+                <button class="action-btn" onclick="app.onPreview()" title="Preview animation">
+                  <i data-lucide="play"></i>
+                </button>
+                <button class="action-btn" onclick="app.onShowDownloadModal()" title="Download">
+                  <i data-lucide="download"></i>
+                </button>
+              </div>
+            </div>
             <section class="chart-types-container"></section>
           </div>
         </div>
@@ -62,6 +73,28 @@
     </div>
 
     <script type="module" src="js/main.js"></script>
+
+    <!-- Download Modal -->
+    <div class="modal-overlay hidden" id="download-modal" onclick="app.onCloseDownloadModal()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <h3>Download Chart</h3>
+        <div class="modal-options">
+          <button class="modal-btn primary" onclick="app.onDownloadGIF()">
+            <i data-lucide="film"></i>
+            <span>Animated GIF</span>
+          </button>
+          <button class="modal-btn" onclick="app.onDownloadPNG()">
+            <i data-lucide="image"></i>
+            <span>Static PNG</span>
+          </button>
+          <button class="modal-btn" onclick="app.onCloseDownloadModal()">Cancel</button>
+        </div>
+        <div class="modal-progress hidden">
+          <p>Generating GIF...</p>
+          <div class="progress-bar"><div class="progress-fill"></div></div>
+        </div>
+      </div>
+    </div>
 
     <script>
       setTimeout(() => {

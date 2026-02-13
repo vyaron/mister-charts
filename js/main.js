@@ -12,6 +12,11 @@ window.app = {
   onUpdateChartTitle: editorController.onUpdateChartTitle,
   onUpdateChartFont: editorController.onUpdateChartFont,
   onToggleValueMode: editorController.onToggleValueMode,
+  onPreview: editorController.onPreview,
+  onShowDownloadModal: editorController.onShowDownloadModal,
+  onCloseDownloadModal: editorController.onCloseDownloadModal,
+  onDownloadGIF: editorController.onDownloadGIF,
+  onDownloadPNG: editorController.onDownloadPNG,
   onInit,
   navigateTo
 }

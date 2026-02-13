@@ -11,10 +11,17 @@ export const editorController = {
   onUpdateChartTitle,
   onUpdateChartFont,
   onToggleValueMode,
+  onPreview,
+  onShowDownloadModal,
+  onCloseDownloadModal,
+  onDownloadGIF,
+  onDownloadPNG,
 }
 
 import { chartService } from "../services/chart.service.js"
 import { utilService } from "../services/util.service.js"
+
+let animationId = null
 
 function renderEditor() {
   renderChartTypes()
@@ -165,7 +172,7 @@ function onToggleValueMode(mode) {
   renderChart()
 }
 
-function renderChart() {
+function renderChart(progress = 1) {
   const chart = chartService.getChart()
   const canvas = document.querySelector("canvas")
   const ctx = canvas.getContext("2d")
@@ -177,18 +184,22 @@ function renderChart() {
   
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
   
+  // Fill white background
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+  
   renderChartTitle(ctx, chart)
   
   switch (chart.type) {
     case "bars":
-      renderBarsChart(ctx, chart)
+      renderBarsChart(ctx, chart, progress)
       break
     case "circles":
-      renderCirclesChart(ctx, chart)
+      renderCirclesChart(ctx, chart, progress)
       break
   }
   
-  renderChartLegend(ctx, chart)
+  renderChartLegend(ctx, chart, progress)
 }
 
 function renderChartTitle(ctx, chart) {
@@ -206,7 +217,7 @@ function wrapText(text, maxChars) {
   return lines
 }
 
-function renderChartLegend(ctx, chart) {
+function renderChartLegend(ctx, chart, progress = 1) {
   const sidePadding = 40
   const chartWidth = ctx.canvas.width - (sidePadding * 2)
   const legendY = ctx.canvas.height - 80
@@ -217,6 +228,10 @@ function renderChartLegend(ctx, chart) {
   const spacing = isCircles 
     ? chartWidth / (chart.terms.length + 1)
     : chartWidth / chart.terms.length
+  
+  // Legend starts at 70% progress, slower fade in
+  const legendProgress = Math.max(0, (progress - 0.7) / 0.3)
+  ctx.globalAlpha = legendProgress
   
   chart.terms.forEach((term, idx) => {
     const centerX = isCircles
@@ -248,10 +263,13 @@ function renderChartLegend(ctx, chart) {
       ctx.fillText(line, centerX, legendY + 48 + (lineIdx * 16))
     })
   })
+  
+  ctx.globalAlpha = 1
 }
 
 function drawRoundedBar(ctx, x, y, width, height, radius) {
-  if (height < radius * 2) radius = height / 2
+  if (height <= 0 || width <= 0) return
+  radius = Math.max(0, Math.min(radius, height / 2, width / 2))
   ctx.beginPath()
   ctx.moveTo(x + radius, y)
   ctx.lineTo(x + width - radius, y)
@@ -266,7 +284,13 @@ function drawRoundedBar(ctx, x, y, width, height, radius) {
   ctx.fill()
 }
 
-function renderBarsChart(ctx, chart) {
+function getStaggeredProgress(progress, idx, count, staggerAmount = 0.3) {
+  if (count <= 1) return progress
+  const delay = (idx / (count - 1)) * staggerAmount
+  return Math.max(0, Math.min(1, (progress - delay) / (1 - staggerAmount)))
+}
+
+function renderBarsChart(ctx, chart, progress = 1) {
   const topPadding = 70
   const bottomPadding = 120
   const sidePadding = 40
@@ -285,8 +309,9 @@ function renderBarsChart(ctx, chart) {
     ctx.fillStyle = '#e5e5e5'
     drawRoundedBar(ctx, barX, topPadding, barWidth, chartHeight, radius)
     
-    // Draw colored bar
-    const barHeight = (term.value / maxValue) * chartHeight
+    // Draw colored bar with staggered progress
+    const itemProgress = getStaggeredProgress(progress, idx, chart.terms.length)
+    const barHeight = (term.value / maxValue) * chartHeight * itemProgress
     ctx.fillStyle = term.color
     drawRoundedBar(ctx, barX, topPadding + chartHeight - barHeight, barWidth, barHeight, radius)
   })
@@ -299,7 +324,7 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
-function renderCirclesChart(ctx, chart) {
+function renderCirclesChart(ctx, chart, progress = 1) {
   const topPadding = 70
   const bottomPadding = 120
   const sidePadding = 40
@@ -320,7 +345,10 @@ function renderCirclesChart(ctx, chart) {
     .sort((a, b) => b.value - a.value)
   
   sortedTerms.forEach((term) => {
-    const radius = minRadius + ((term.value / maxValue) * (maxRadius - minRadius))
+    const fullRadius = minRadius + ((term.value / maxValue) * (maxRadius - minRadius))
+    const itemProgress = getStaggeredProgress(progress, term.originalIdx, chart.terms.length)
+    const radius = Math.max(0, fullRadius * itemProgress)
+    if (radius <= 0) return
     const centerX = sidePadding + (term.originalIdx + 1) * spacing
     
     ctx.fillStyle = hexToRgba(term.color, 0.7)
@@ -328,4 +356,111 @@ function renderCirclesChart(ctx, chart) {
     ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI)
     ctx.fill()
   })
+}
+
+// Animation helpers
+function easeOut(t) {
+  return 1 - Math.pow(1 - t, 3)
+}
+
+function onPreview() {
+  if (animationId) cancelAnimationFrame(animationId)
+  
+  const duration = 2000
+  const startTime = performance.now()
+  
+  function animate(currentTime) {
+    const elapsed = currentTime - startTime
+    const rawProgress = Math.min(elapsed / duration, 1)
+    const progress = easeOut(rawProgress)
+    
+    renderChart(progress)
+    
+    if (rawProgress < 1) {
+      animationId = requestAnimationFrame(animate)
+    } else {
+      animationId = null
+    }
+  }
+  
+  animationId = requestAnimationFrame(animate)
+}
+
+function onShowDownloadModal() {
+  document.getElementById('download-modal').classList.remove('hidden')
+}
+
+function onCloseDownloadModal() {
+  document.getElementById('download-modal').classList.add('hidden')
+  document.querySelector('.modal-progress').classList.add('hidden')
+  document.querySelector('.modal-options').classList.remove('hidden')
+}
+
+async function onDownloadGIF() {
+  const modal = document.getElementById('download-modal')
+  const options = modal.querySelector('.modal-options')
+  const progressEl = modal.querySelector('.modal-progress')
+  const progressFill = modal.querySelector('.progress-fill')
+  
+  options.classList.add('hidden')
+  progressEl.classList.remove('hidden')
+  
+  const canvas = document.querySelector('canvas')
+  const chart = chartService.getChart()
+  
+  const gif = new GIF({
+    workers: 2,
+    quality: 10,
+    width: canvas.width,
+    height: canvas.height,
+    workerScript: 'js/lib/gif.worker.js',
+    background: '#ffffff'
+  })
+  
+  const totalFrames = 60
+  const frameDelay = 33
+  
+  // Generate frames
+  for (let i = 0; i <= totalFrames; i++) {
+    const progress = easeOut(i / totalFrames)
+    renderChart(progress)
+    gif.addFrame(canvas, { copy: true, delay: frameDelay })
+    progressFill.style.width = `${(i / totalFrames) * 80}%`
+  }
+  
+  // Hold final frame
+  for (let i = 0; i < 15; i++) {
+    gif.addFrame(canvas, { copy: true, delay: frameDelay })
+  }
+  
+  gif.on('progress', (p) => {
+    progressFill.style.width = `${80 + p * 20}%`
+  })
+  
+  gif.on('finished', (blob) => {
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${chart.title || 'chart'}.gif`
+    a.click()
+    URL.revokeObjectURL(url)
+    onCloseDownloadModal()
+  })
+  
+  gif.render()
+}
+
+function onDownloadPNG() {
+  const canvas = document.querySelector('canvas')
+  const chart = chartService.getChart()
+  
+  renderChart(1) // Make sure chart is fully rendered
+  
+  const url = canvas.toDataURL('image/png')
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `${chart.title || 'chart'}.png`
+  a.click()
+  
+  onCloseDownloadModal()
 }
