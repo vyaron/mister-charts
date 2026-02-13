@@ -1,3 +1,17 @@
+.chart-editor {
+    width: 480px;
+    flex-shrink: 0;
+}
+
+.chart-title-input {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0.5em;
+    font-size: 1em;
+    margin-block-end: 1em;
+}
+
 .terms-actions {
     display: flex;
     justify-content: space-between;
@@ -60,17 +74,17 @@
     }
 }
 
-.chart-preview  {
-
+.chart-preview {
+    flex: 1;
+    min-width: 0;
 
     canvas {
         width: 100%;
-        height: 420px;
-        background-color: var(--gray1);
-        border: 1px solid var(--gray4);
+        height: 500px;
+        background-color: white;
+        border: 1px solid var(--gray1);
         border-radius: 8px;
     }
-
 }
 
 
@@ -186,7 +200,14 @@
 .term-row .field {
     display: flex;
     flex-direction: column;
+}
+
+.term-row .field-name {
     flex: 1;
+}
+
+.term-row .field-value {
+    width: 80px;
 }
 
 .term-row .field label {

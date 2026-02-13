@@ -71,11 +71,11 @@ function renderTermsEditor() {
                     <input type="color" class="hidden-color-input" value="${term.color}" onchange="app.onSelectColor(${idx}, this.value)" />
                 </div>
             </div>
-            <div class="field">
+            <div class="field field-name">
                 <label>Variable name</label>
                 <input type="text" value="${term.label}" maxlength="20" oninput="app.onUpdateTerm(${idx}, 'label', this.value)"/>
             </div>
-            <div class="field">
+            <div class="field field-value">
                 <label>Value</label>
                 <input type="number" value="${term.value}" oninput="app.onUpdateTerm(${idx}, 'value', this.value)"/>
             </div>
@@ -172,7 +172,7 @@ function renderChart() {
   // Set actual pixel dimensions from parent container
   const container = canvas.parentElement
   ctx.canvas.width = container.clientWidth
-  ctx.canvas.height = 420
+  ctx.canvas.height = 500
   
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
   
@@ -192,9 +192,9 @@ function renderChart() {
 
 function renderChartTitle(ctx, chart) {
   ctx.fillStyle = '#333'
-  ctx.font = `bold 18px ${chart.style.font}`
-  ctx.textAlign = 'center'
-  ctx.fillText(chart.title, ctx.canvas.width / 2, 30)
+  ctx.font = `bold 24px ${chart.style.font}`
+  ctx.textAlign = 'left'
+  ctx.fillText(chart.title, 30, 40)
 }
 
 function wrapText(text, maxChars) {
@@ -206,51 +206,58 @@ function wrapText(text, maxChars) {
 }
 
 function renderChartLegend(ctx, chart) {
-  const legendY = ctx.canvas.height - 25
-  const itemWidth = 100
-  const totalWidth = chart.terms.length * itemWidth
-  let startX = (ctx.canvas.width - totalWidth) / 2
-  const lineHeight = 14
-  
+  const sidePadding = 40
+  const chartWidth = ctx.canvas.width - (sidePadding * 2)
+  const legendY = ctx.canvas.height - 80
+  const columnWidth = chartWidth / chart.terms.length
   const total = chart.terms.reduce((sum, term) => sum + Number(term.value), 0)
   
   chart.terms.forEach((term, idx) => {
-    let displayText = term.label || `Term ${idx + 1}`
-    if (chart.valueType === 'percent') {
-      const percent = total ? Math.round((term.value / total) * 100) : 0
-      displayText += ` (${percent}%)`
-    }
-    const lines = wrapText(displayText, 10)
+    const centerX = sidePadding + idx * columnWidth + columnWidth / 2
+    const label = term.label || `Term ${idx + 1}`
+    const percent = total ? Math.round((term.value / total) * 100) : 0
     
-    // Draw color square
+    // Draw color circle
     ctx.fillStyle = term.color
-    ctx.fillRect(startX, legendY - 10, 12, 12)
+    ctx.beginPath()
+    ctx.arc(centerX, legendY, 8, 0, 2 * Math.PI)
+    ctx.fill()
     
-    // Draw label text (wrapped)
+    // Draw percentage (if percent mode)
     ctx.fillStyle = '#333'
-    ctx.font = `12px ${chart.style.font}`
-    ctx.textAlign = 'left'
-    lines.forEach((line, lineIdx) => {
-      ctx.fillText(line, startX + 16, legendY + (lineIdx * lineHeight))
-    })
+    ctx.font = `bold 16px ${chart.style.font}`
+    ctx.textAlign = 'center'
+    if (chart.valueType === 'percent') {
+      ctx.fillText(`${percent}%`, centerX, legendY + 28)
+    } else {
+      ctx.fillText(term.value, centerX, legendY + 28)
+    }
     
-    startX += itemWidth
+    // Draw label (wrapped)
+    ctx.font = `14px ${chart.style.font}`
+    const lines = wrapText(label, 10)
+    lines.forEach((line, lineIdx) => {
+      ctx.fillText(line, centerX, legendY + 48 + (lineIdx * 16))
+    })
   })
 }
 
 function renderColumnChart(ctx, chart) {
-  const topPadding = 50
-  const bottomPadding = 50
+  const topPadding = 70
+  const bottomPadding = 120
+  const sidePadding = 40
   const chartHeight = ctx.canvas.height - topPadding - bottomPadding
+  const chartWidth = ctx.canvas.width - (sidePadding * 2)
   
   const maxValue = Math.max(...chart.terms.map((term) => term.value))
-  const barWidth = (ctx.canvas.width / chart.terms.length) * 0.8
+  const columnWidth = chartWidth / chart.terms.length
+  const barWidth = Math.min(columnWidth * 0.7, 80)
   chart.terms.forEach((term, idx) => {
     const barHeight = (term.value / maxValue) * chartHeight
+    const barX = sidePadding + idx * columnWidth + (columnWidth - barWidth) / 2
     ctx.fillStyle = term.color
     ctx.fillRect(
-      idx * (ctx.canvas.width / chart.terms.length) +
-        (ctx.canvas.width / chart.terms.length) * 0.1,
+      barX,
       topPadding + chartHeight - barHeight,
       barWidth,
       barHeight,
@@ -259,15 +266,17 @@ function renderColumnChart(ctx, chart) {
 }
 
 function renderLineChart(ctx, chart) {
-  const topPadding = 50
-  const bottomPadding = 50
+  const topPadding = 70
+  const bottomPadding = 120
+  const sidePadding = 40
   const chartHeight = ctx.canvas.height - topPadding - bottomPadding
+  const chartWidth = ctx.canvas.width - (sidePadding * 2)
   
   const maxValue = Math.max(...chart.terms.map((term) => term.value))
-  const stepX = ctx.canvas.width / (chart.terms.length - 1)
+  const columnWidth = chartWidth / chart.terms.length
   ctx.beginPath()
   chart.terms.forEach((term, idx) => {
-    const x = idx * stepX
+    const x = sidePadding + idx * columnWidth + columnWidth / 2
     const y = topPadding + chartHeight - (term.value / maxValue) * chartHeight
     if (idx === 0) ctx.moveTo(x, y)
     else ctx.lineTo(x, y)
