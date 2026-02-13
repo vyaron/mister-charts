@@ -19,13 +19,34 @@
       </nav>
     </header>
     <div class="container">
-      <section class="page home-page">
-        <h3>Home</h3>
-        <button class="btn" onclick="app.navigateTo('editor')">
-          Create Chart
-        </button>
+      <section class="page home-page active">
+        <div class="home-hero">
+          <h2>Create Beautiful Animated Charts</h2>
+          <p>Turn your data into eye-catching animated GIFs in seconds. Perfect for social media, presentations, and more.</p>
+          <button class="home-cta" onclick="app.navigateTo('editor')">
+            <i data-lucide="plus"></i>
+            Create Chart
+          </button>
+        </div>
+        <div class="home-features">
+          <div class="home-feature">
+            <i data-lucide="bar-chart-3"></i>
+            <h4>Multiple Chart Types</h4>
+            <p>Choose from bars, circles, rectangles, and donut charts</p>
+          </div>
+          <div class="home-feature">
+            <i data-lucide="play"></i>
+            <h4>Smooth Animations</h4>
+            <p>Beautiful animated transitions that bring your data to life</p>
+          </div>
+          <div class="home-feature">
+            <i data-lucide="download"></i>
+            <h4>Export as GIF</h4>
+            <p>Download your animated charts as GIF or PNG images</p>
+          </div>
+        </div>
       </section>
-      <section class="page editor-page active">
+      <section class="page editor-page">
         <h3>Editor</h3>
         <div class="flex">
           <div class="panel chart-editor">

@@ -11,6 +11,10 @@
     }
 }
 
+.home-page.active {
+    display: flex;
+}
+
 .panel {
     background-color: var(--gray0);
     padding: 1em;

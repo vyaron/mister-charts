@@ -15,8 +15,8 @@ function renderGallery() {
   if (charts.length === 0) {
     elGallery.innerHTML = `
       <div class="gallery-empty">
-        <p>No saved charts yet.</p>
-        <p>Create a chart and click Save to add it here!</p>
+        <p>Nothing here yet, create your first Chart</p>
+        <button class="btn" onclick="app.navigateTo('editor')">Create Chart</button>
       </div>
     `
     return

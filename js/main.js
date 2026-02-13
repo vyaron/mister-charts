@@ -40,4 +40,7 @@ function navigateTo(page) {
   if (page === 'gallery') {
     galleryController.renderGallery()
   }
+  if (page === 'home') {
+    lucide.createIcons()
+  }
 }
