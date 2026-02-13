@@ -104,6 +104,13 @@
     font-size: 2em;
     text-align: center;
     cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chart-types-container .chart-type:hover {
+    border-color: var(--gray3);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .term-editor {
