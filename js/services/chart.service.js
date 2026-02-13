@@ -14,27 +14,26 @@ export const chartService = {
 
 const gChartTypes = [
   {
-    type: 'bars',
-    name: 'Bars',
-    icon: 'chart-column'
-  },
-  {
     type: 'circles',
     name: 'Circles',
-    icon: 'circle-dot'
-  },
-  {
-    type: 'rectangles',
-    name: 'Rectangles',
-    icon: 'rectangle-horizontal'
+    icon: 'circle-dot',
   },
   {
     type: 'donut',
     name: 'Donut',
-    icon: 'circle-dashed'
+    icon: 'circle-dashed',
+  },
+  {
+    type: 'rectangles',
+    name: 'Rectangles',
+    icon: 'rectangle-horizontal',
+  },
+  {
+    type: 'bars',
+    name: 'Bars',
+    icon: 'chart-column',
   },
 ]
-
 
 var gChart = {
   type: 'bars',
@@ -45,10 +44,7 @@ var gChart = {
     backgroundColor: 'transparent',
   },
   valueType: 'value', // percent
-  terms: [
-    _createTerm(0),
-    _createTerm(1),
-  ],
+  terms: [_createTerm(0), _createTerm(1)],
 }
 
 window.gChart = gChart
@@ -86,7 +82,7 @@ function _createTerm(idx) {
   return {
     label: '',
     value: 1,
-    color: utilService.getNextChartColor(idx)
+    color: utilService.getNextChartColor(idx),
   }
 }
 

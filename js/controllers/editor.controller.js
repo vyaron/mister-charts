@@ -59,7 +59,7 @@ function renderChartTypes() {
 
 function onSelectChartType(type) {
   chartService.setChartType(type)
-  renderChart()
+  onPreview() // Play animation when changing chart type
 }
 
 function renderTermsEditor() {
