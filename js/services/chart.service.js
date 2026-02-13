@@ -28,6 +28,11 @@ const gChartTypes = [
     name: 'Rectangles',
     icon: 'rectangle-horizontal'
   },
+  {
+    type: 'donut',
+    name: 'Donut',
+    icon: 'circle-dashed'
+  },
 ]
 
 

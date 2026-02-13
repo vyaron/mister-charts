@@ -200,6 +200,9 @@ function renderChart(progress = 1) {
     case 'rectangles':
       renderRectanglesChart(ctx, chart, progress)
       break
+    case 'donut':
+      renderDonutChart(ctx, chart, progress)
+      break
   }
   
   renderChartLegend(ctx, chart, progress)
@@ -243,7 +246,7 @@ function renderChartLegend(ctx, chart, progress = 1) {
       }
       return x + ((term.value / total) * chartWidth) / 2
     } else {
-      // bars - evenly spaced
+      // bars, donut - evenly spaced
       const spacing = chartWidth / chart.terms.length
       return sidePadding + idx * spacing + spacing / 2
     }
@@ -431,6 +434,66 @@ function renderRectanglesChart(ctx, chart, progress = 1) {
       }
       
       currentX += fullWidth
+    }
+  }
+}
+
+function renderDonutChart(ctx, chart, progress = 1) {
+  const topPadding = 70
+  const bottomPadding = 120
+  const sidePadding = 40
+  const chartHeight = ctx.canvas.height - topPadding - bottomPadding
+  const chartWidth = ctx.canvas.width - (sidePadding * 2)
+  
+  const total = chart.terms.reduce((sum, term) => sum + Number(term.value), 0)
+  if (total === 0) return
+  
+  // Donut dimensions
+  const centerX = sidePadding + chartWidth / 2
+  const centerY = topPadding + chartHeight / 2
+  const outerRadius = Math.min(chartHeight, chartWidth) / 2 - 10
+  const lineWidth = outerRadius * 0.35
+  const radius = outerRadius - lineWidth / 2
+  
+  // Start from top (12 o'clock)
+  const startAngle = -Math.PI / 2
+  
+  // Phase 1: First color fills entire donut (0-40% of progress)
+  // Phase 2: Other segments animate on top (40-100% of progress)
+  const phase1End = 0.4
+  const fillProgress = Math.min(progress / phase1End, 1)
+  const overlayProgress = Math.max(0, (progress - phase1End) / (1 - phase1End))
+  
+  ctx.lineWidth = lineWidth
+  ctx.lineCap = 'round'
+  
+  // Phase 1: Draw first color filling the entire donut
+  if (chart.terms.length > 0) {
+    const endAngle = startAngle + (2 * Math.PI * fillProgress)
+    ctx.strokeStyle = chart.terms[0].color
+    ctx.beginPath()
+    ctx.arc(centerX, centerY, radius, startAngle, endAngle)
+    ctx.stroke()
+  }
+  
+  // Phase 2: Draw subsequent segments on top
+  if (overlayProgress > 0 && chart.terms.length > 1) {
+    let currentAngle = startAngle + (chart.terms[0].value / total) * 2 * Math.PI
+    
+    for (let idx = 1; idx < chart.terms.length; idx++) {
+      const term = chart.terms[idx]
+      const segmentAngle = (term.value / total) * 2 * Math.PI
+      const itemProgress = getStaggeredProgress(overlayProgress, idx - 1, chart.terms.length - 1, 0.8)
+      const currentSegmentAngle = segmentAngle * itemProgress
+      
+      if (currentSegmentAngle > 0) {
+        ctx.strokeStyle = term.color
+        ctx.beginPath()
+        ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + currentSegmentAngle)
+        ctx.stroke()
+      }
+      
+      currentAngle += segmentAngle
     }
   }
 }
