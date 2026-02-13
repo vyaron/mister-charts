@@ -18,8 +18,8 @@ export const editorController = {
   onDownloadPNG,
 }
 
-import { chartService } from "../services/chart.service.js"
-import { utilService } from "../services/util.service.js"
+import { chartService } from '../services/chart.service.js'
+import { utilService } from '../services/util.service.js'
 
 let animationId = null
 
@@ -53,8 +53,8 @@ function renderChartTypes() {
         </div>
         `
   })
-  const elChartTypes = document.querySelector(".chart-types-container")
-  elChartTypes.innerHTML = strHTMLs.join("")
+  const elChartTypes = document.querySelector('.chart-types-container')
+  elChartTypes.innerHTML = strHTMLs.join('')
 }
 
 function onSelectChartType(type) {
@@ -93,7 +93,7 @@ function renderTermsEditor() {
         </div>
     `
   })
-  const elTermsEditor = document.querySelector(".terms-editor-container")
+  const elTermsEditor = document.querySelector('.terms-editor-container')
   elTermsEditor.innerHTML = strHTMLs.join("")
   
   const elAddTermBtn = document.querySelector('.add-term-btn')
@@ -174,8 +174,8 @@ function onToggleValueMode(mode) {
 
 function renderChart(progress = 1) {
   const chart = chartService.getChart()
-  const canvas = document.querySelector("canvas")
-  const ctx = canvas.getContext("2d")
+  const canvas = document.querySelector('canvas')
+  const ctx = canvas.getContext('2d')
   
   // Set actual pixel dimensions from parent container
   const container = canvas.parentElement

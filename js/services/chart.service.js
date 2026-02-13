@@ -14,27 +14,27 @@ export const chartService = {
 
 const gChartTypes = [
   {
-    type: "bars",
-    name: "Bars",
-    icon: "chart-column"
+    type: 'bars',
+    name: 'Bars',
+    icon: 'chart-column'
   },
   {
-    type: "circles",
-    name: "Circles",
-    icon: "circle-dot"
+    type: 'circles',
+    name: 'Circles',
+    icon: 'circle-dot'
   },
 ]
 
 
 var gChart = {
-  type: "bars",
-  title: "Elections Results",
+  type: 'bars',
+  title: 'Elections Results',
   style: {
-    font: "Arial",
-    fontSize: "45px",
-    backgroundColor: "transparent",
+    font: 'Arial',
+    fontSize: '45px',
+    backgroundColor: 'transparent',
   },
-  valueType: "value", // percent
+  valueType: 'value', // percent
   terms: [
     _createTerm(0),
     _createTerm(1),
